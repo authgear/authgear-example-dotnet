@@ -1,5 +1,4 @@
 using System;
-using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -94,9 +93,6 @@ namespace OidcClientDemoApplication
 
         public void ConfigureServices(IServiceCollection services)
         {
-            // Prevent WS-Federation claim names being written to tokens
-            JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
-
             services.Configure<CookiePolicyOptions>(options =>
             {
                 options.MinimumSameSitePolicy = SameSiteMode.Unspecified;
@@ -116,6 +112,9 @@ namespace OidcClientDemoApplication
                 // Set the main OpenID Connect settings
                 options.Authority = Configuration.GetValue<string>("OpenIdConnect:Issuer");
                 options.ClaimsIssuer = "Authgear";
+
+                // Prevent WS-Federation claim names being written to tokens
+                options.MapInboundClaims = false;
 
                 options.ClientId = Configuration.GetValue<string>("OpenIdConnect:ClientId");
                 options.ClientSecret = Configuration.GetValue<string>("OpenIdConnect:ClientSecret");
